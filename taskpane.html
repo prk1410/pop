@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pop</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <header class="top">
+    <img src="assets/icon-32.png" alt="" width="22" height="22">
+    <h1>Pop</h1>
+    <span class="ver">v1.0</span>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- 1. COPY & APPLY -->
+  <section class="card">
+    <h2><span class="num">1</span>Copy &amp; Apply</h2>
+    <p class="hint">Select the correct element and copy it. Then select the element that's off and apply.</p>
+    <button id="btnCopy" class="primary wide" data-tip="Saves position, size and text style of the one selected element.">Copy</button>
+    <div id="clip" class="clip empty">Nothing copied yet</div>
+    <div class="grid2">
+      <button id="btnApplyPos" data-tip="Moves the selection to the copied left/top. Several objects move together as one block.">Apply Position</button>
+      <button id="btnApplySize" data-tip="Gives each selected object the copied width and height. Top-left corner stays put.">Apply Size</button>
+      <button id="btnApplyBoth" data-tip="Resizes each object, then moves the selection to the copied position.">Apply Both</button>
+      <button id="btnApplyText" data-tip="Font, size, colour, bold/italic, alignment, vertical anchor and inner margins. Shapes without text are skipped.">Apply Text Style</button>
+    </div>
+    <button id="btnApplyAll" class="accent wide" data-tip="Position + size + text style in one click.">Apply All</button>
+    <div class="row">
+      <button id="btnAllSlides" class="grow" data-tip="Finds the matching element on every other slide (same placeholder type, otherwise same shape name) and applies the chosen setting.">Apply to All Slides</button>
+      <select id="allSlidesMode" aria-label="What to apply on all slides">
+        <option value="position">Position</option>
+        <option value="size">Size</option>
+        <option value="both">Both</option>
+        <option value="text">Text Style</option>
+        <option value="all" selected>All</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 2. EQUAL SPACING -->
+  <section class="card">
+    <h2><span class="num">2</span>Equal Spacing</h2>
+    <p class="hint">Select 3 or more objects. The first and last stay fixed.</p>
+    <div class="seg" role="radiogroup" aria-label="Spacing mode">
+      <button id="modeEdge" class="seg-btn on" role="radio" aria-checked="true" data-tip="Equal white space between objects. Best for boxes and text blocks.">Edge-to-edge</button>
+      <button id="modeCentre" class="seg-btn" role="radio" aria-checked="false" data-tip="Equal distance between object centres. Best for icons of different sizes.">Centre-to-centre</button>
+    </div>
+    <div class="grid2">
+      <button id="btnDistH" data-tip="Evens out gaps in a row, ordered left to right.">Horizontal</button>
+      <button id="btnDistV" data-tip="Evens out gaps in a column, ordered top to bottom.">Vertical</button>
+    </div>
+    <button id="btnGrid" class="wide" data-tip="Evens out gaps between rows and between columns. Top-left and bottom-right objects stay fixed.">Grid Spacing</button>
+  </section>
+
+  <!-- 3. SWAP -->
+  <section class="card">
+    <h2><span class="num">3</span>Swap Positions</h2>
+    <p class="hint">Select exactly two shapes. Sizes don't change; shared alignment is kept.</p>
+    <button id="btnSwap" class="wide" data-tip="Smart swap: keeps tops, centres or bottoms aligned if the two shapes already share them; otherwise swaps centres.">Swap</button>
+  </section>
+
+  <!-- 4. STRAIGHTEN -->
+  <section class="card">
+    <h2><span class="num">4</span>Straighten Lines</h2>
+    <p class="hint">Flattens lines within 10° of horizontal or vertical, through their midpoint.</p>
+    <div class="grid3">
+      <button id="btnStrSel" data-tip="Selected lines only.">Selected</button>
+      <button id="btnStrSlide" data-tip="Every line on the current slide.">This Slide</button>
+      <button id="btnStrAll" data-tip="Every line in the presentation.">All Slides</button>
+    </div>
+  </section>
+
+  <!-- 5. RESET PADDING -->
+  <section class="card">
+    <h2><span class="num">5</span>Reset Padding &amp; Auto-Fit</h2>
+    <p class="hint">Sets inner margins, turns word wrap on and stops auto-shrink.</p>
+    <label class="pad">Padding
+      <input id="padValue" type="number" min="0" max="72" step="0.5" value="0">
+      <span>pt</span>
+    </label>
+    <div class="grid3">
+      <button id="btnPadSel" data-tip="Selected text boxes only.">Selected</button>
+      <button id="btnPadSlide" data-tip="Every text box on the current slide.">This Slide</button>
+      <button id="btnPadAll" data-tip="Every text box in the presentation.">All Slides</button>
+    </div>
+  </section>
+
+  <footer id="status" class="status" role="status" aria-live="polite">Ready.</footer>
+  <div id="tip" class="tip" hidden></div>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>
