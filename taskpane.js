@@ -306,6 +306,18 @@ if (typeof Office !== "undefined") {
 
     /* ============ 1. COPY & APPLY ============ */
 
+    // PowerPoint for Mac can report alignment as an index ("1") instead of a name.
+    const ALIGNS = ["Left", "Center", "Right", "Justify", "JustifyLow", "Distributed", "ThaiDistributed"];
+    function normAlign(v) {
+      if (v === null || v === undefined || v === "") return null;
+      if (typeof v === "string" && isNaN(+v)) {
+        const hit = ALIGNS.find((a) => a.toLowerCase() === v.toLowerCase());
+        return hit || null;
+      }
+      const n = +v;
+      return Number.isInteger(n) && ALIGNS[n] ? ALIGNS[n] : null;
+    }
+
     async function readTextStyle(ctx, shape) {
       if (!TEXT_TYPES.has(shape.type)) return null;
       try {
@@ -321,7 +333,7 @@ if (typeof Office !== "undefined") {
           verticalAlignment: tf.verticalAlignment,
           fontName: tr.font.name, fontSize: tr.font.size, color: tr.font.color,
           bold: tr.font.bold, italic: tr.font.italic,
-          align: tr.paragraphFormat.horizontalAlignment,
+          align: normAlign(tr.paragraphFormat.horizontalAlignment),
         };
       } catch (e) {
         return null;
@@ -339,7 +351,15 @@ if (typeof Office !== "undefined") {
       if (t.color) tr.font.color = t.color;
       if (typeof t.bold === "boolean") tr.font.bold = t.bold;
       if (typeof t.italic === "boolean") tr.font.italic = t.italic;
-      if (t.align) tr.paragraphFormat.horizontalAlignment = t.align;
+    }
+
+    /** Text style + alignment; alignment goes in its own pass so a refusal can't block the rest. */
+    async function applyTextStyle(ctx, targets, t) {
+      const r = await applyEach(ctx, targets, (s) => writeTextStyle(s, t));
+      if (t.align) {
+        await applyEach(ctx, targets, (s) => { s.textFrame.textRange.paragraphFormat.horizontalAlignment = t.align; });
+      }
+      return r;
     }
 
     function renderClip() {
@@ -433,7 +453,7 @@ if (typeof Office !== "undefined") {
           if (!clip.text) textNote = " Text style skipped (copied element has none).";
           else {
             const targets = sel.filter((s) => TEXT_TYPES.has(s.type));
-            const r = await applyEach(ctx, targets, (s) => writeTextStyle(s, clip.text));
+            const r = await applyTextStyle(ctx, targets, clip.text);
             textOk = r.ok;
             const skipped = sel.length - targets.length + r.fail;
             if (skipped) textNote = " Skipped " + plural(skipped, "object") + " without text.";
@@ -491,7 +511,7 @@ if (typeof Office !== "undefined") {
           });
         }
         if (m.text && clip.text) {
-          await applyEach(ctx, targets.filter((s) => TEXT_TYPES.has(s.type)), (s) => writeTextStyle(s, clip.text));
+          await applyTextStyle(ctx, targets.filter((s) => TEXT_TYPES.has(s.type)), clip.text);
         }
 
         const how = usePh ? "matched by " + clip.phType + " placeholder" : 'matched by name "' + clip.name + '"';
